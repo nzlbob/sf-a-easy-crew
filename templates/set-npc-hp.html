@@ -1,0 +1,47 @@
+<form id="entity-create" autocomplete="off" onsubmit="event.preventDefault();">
+
+ <h3>Set NPC Type:</h3>
+ 
+  <input type="radio" {{#if (eq npctype "spellcaster")}}checked{{/if}} id="spellcaster" data-id = "spellcaster" name="npctype" value="spellcaster">
+ <label for="spellcaster">Spellcaszzter</label><br>
+
+ <input type="radio" {{#if (eq npctype "racial")}}checked{{/if}} id="racial" data-id = "racial" name="npctype" value="racial">
+ <label for="racial">Use Species Abilities</label><br>
+ 
+ <input type="radio" {{#if (eq npctype "profession")}}checked{{/if}} id="profession" data-id = "profession" name="npctype" value="profession">
+ <label for="profession">Use Profession Abilities</label><br>
+ 
+  <select id="classSelect" name="classSelect">
+  {{selectOptions classes selected=value localize=true blank=true}} }}
+ </select><br>
+  <label for="skills">Skill Template</label><br>
+   <select id="professionSelect" name="professionSelect">
+  {{selectOptions professions selected=value localize=true blank=true}} }}
+ </select><br>
+   <input type="radio" {{#if (eq npctype "profession")}}checked{{/if}} id="profession" data-id = "profession" name="npctype" value="profession">
+ <label for="profession">Supporting Cast</label><br>
+<select id="supporting-cast-select" name="supporting-cast-select">
+   <option value="">Select a Supporting Cast Type</option>
+   {{#each supportingCastTypes}}
+     <option value="{{this}}" {{#if (eq ../supportingCastType this)}}selected{{/if}}>{{this}}</option>
+   {{/each}}
+ </select>
+ <select id="supporting-cast-quality" name="supporting-cast-quality">
+   <option value="">Select a Quality</option>
+   {{#each supportingCastQualities}}
+     <option value="{{this}}" {{#if (eq ../supportingCastQuality this)}}selected{{/if}}>{{this}}</option>
+   {{/each}}
+ </select><br>
+
+  <br>
+ <h3>Special Abilities:</h3>
+<input type="checkbox" {{#if extraHP }}checked{{/if}} id="extrahp" data-id = "extrahp" name="extrahp" value="extrahp">
+ <label for="extrahp">Extra Hit Points</label><br>
+<br>
+{{log "Hello World"}}
+
+{{log this}}
+
+</form>
+
+

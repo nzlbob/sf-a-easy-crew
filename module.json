@@ -1,0 +1,133 @@
+{
+"id": "sf-a-easy-crew",
+  "title": "SF-Alternity Easy NPC Crew",
+  "description": "This module is for Starfinder Alternity sets NPC Crews skills appropriate to the ship tier . Adds a button to the ship sheet to roll the crew's skills. Additional Button to fully repair the ship.",
+
+  "authors": [
+    {
+      "name": "bob",
+      "flags": {}
+    }
+  ],
+  "version": "0.14.01",
+  "compatibility": {
+    "minimum": "10",
+    "verified": "14",
+    "maximum": "14"
+  },
+  "relationships": {
+    "requires": [
+      {
+        "id": "sf-alternity",
+        "type": "module"
+      },
+      {
+        "id": "sfrpg",
+        "type": "system"
+      }
+    ]
+  },
+    "esmodules": [
+    "modules/sf-a-easy-crew.js"
+  ],
+  
+
+
+
+  
+  "packFolders": [
+    {
+      "name": "SF Alternity Easy NPC Crew",
+      "packs": [
+        "sec_characters",
+        "sec_macros",
+        "sec_items"
+      ],
+      "color": "#19d6b7"
+    }   
+
+  ],
+
+"packs": [
+    {
+      "name": "sec_characters",
+      "label": "Bonus Actors",
+      "system": "sfrpg",
+      "type": "Actor",
+      "path": "./packs/sec_characters",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "TRUSTED": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+        {
+      "name": "sec_macros",
+      "label": "Bonus Macros",
+      "system": "sfrpg",
+      "type": "Macro",
+      "path": "./packs/sec_macros",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "TRUSTED": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    }
+    
+    
+    ,
+        {
+      "name": "sec_items",
+      "label": "Bonus Items",
+      "system": "sfrpg",
+      "type": "Item",
+      "path": "./packs/sec_items",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "TRUSTED": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    }
+  ],
+
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json",
+      "flags": {}
+    }
+    
+  ],   
+     "flags": {},
+      "banner": "modules/sf-a-easy-crew/images/system/sf-a-easy-crew.webp",
+
+
+  "styles": [
+    "styles/sfrpg-easy-crew.css"
+  ],
+  "url": "https://github.com/nzlbob/sf-a-easy-crew",
+  "manifest": "https://raw.githubusercontent.com/nzlbob/sf-a-easy-crew/refs/heads/main/module.json",
+  "download": "https://github.com/nzlbob/sf-a-easy-crew/archive/refs/heads/main.zip",
+  "media": [
+    {
+      "type": "thumbnail",
+      "url": "modules/sf-a-easy-crew/images/system/sf-a-easy-crew.webp",
+      "loop": false,
+      "flags": {}
+    },
+    {
+      "type": "setup",
+      "url": "modules/sf-a-easy-crew/images/system/sf-a-easy-crew.webp",
+      "loop": false,
+      "flags": {}
+    },
+    {
+      "type": "cover",
+      "url": "https://raw.githubusercontent.com/nzlbob/sf-a-easy-crew/main/images//system/sf-a-easy-crew.webp",
+      "caption": "sf-a-easy-crew",
+      "loop": false,
+      "flags": {}
+    }
+  ]
+}
