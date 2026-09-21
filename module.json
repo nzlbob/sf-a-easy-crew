@@ -1,7 +1,7 @@
 {
 "id": "sf-a-easy-crew",
   "title": "SF-Alternity Easy NPC Crew",
-  "description": "This module is for Starfinder Alternity sets NPC Crews skills appropriate to the ship tier . Adds a button to the ship sheet to roll the crew's skills. Additional Button to fully repair the ship.",
+  "description": "Foundry VTT tools for Starfinder Alternity, including tier-based NPC starship crews, ship repair and shield controls, NPC generation, and configurable starship chase journals.",
 
   "authors": [
     {
