@@ -1,6 +1,7 @@
 import { SEC } from "./npcdata.js"
-
+// deactivated for testing purposes
 export async function optimiseShip(event) {
+  return
   // Example optimization: Sort crew by skill level (assuming each crew member has a 'skill' property)
   const compendiumStarshipParts = await getCompendiumItems();
   console.log("Compendium Starship Parts:", compendiumStarshipParts);

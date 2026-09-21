@@ -9,21 +9,33 @@
       "flags": {}
     }
   ],
-  "version": "0.14.01",
+  "version": "0.14.02",
   "compatibility": {
     "minimum": "10",
     "verified": "14",
     "maximum": "14"
   },
   "relationships": {
+    "systems": [
+      {
+        "id": "sfrpg",
+        "type": "system",
+        "compatibility": 
+          {
+            "minimum": "10",
+            "verified": "14"
+          }
+        
+      }
+    ],
     "requires": [
       {
         "id": "sf-alternity",
-        "type": "module"
-      },
-      {
-        "id": "sfrpg",
-        "type": "system"
+        "type": "module",
+        "compatibility": {
+          "minimum": "0.14.0",
+          "verified": "0.14.6"
+        }
       }
     ]
   },
@@ -31,64 +43,9 @@
     "modules/sf-a-easy-crew.js"
   ],
   
+"packFolders": [],
 
-
-
-  
-  "packFolders": [
-    {
-      "name": "SF Alternity Easy NPC Crew",
-      "packs": [
-        "sec_characters",
-        "sec_macros",
-        "sec_items"
-      ],
-      "color": "#19d6b7"
-    }   
-
-  ],
-
-"packs": [
-    {
-      "name": "sec_characters",
-      "label": "Bonus Actors",
-      "system": "sfrpg",
-      "type": "Actor",
-      "path": "./packs/sec_characters",
-      "ownership": {
-        "PLAYER": "OBSERVER",
-        "TRUSTED": "OBSERVER",
-        "ASSISTANT": "OWNER"
-      }
-    },
-        {
-      "name": "sec_macros",
-      "label": "Bonus Macros",
-      "system": "sfrpg",
-      "type": "Macro",
-      "path": "./packs/sec_macros",
-      "ownership": {
-        "PLAYER": "OBSERVER",
-        "TRUSTED": "OBSERVER",
-        "ASSISTANT": "OWNER"
-      }
-    }
-    
-    
-    ,
-        {
-      "name": "sec_items",
-      "label": "Bonus Items",
-      "system": "sfrpg",
-      "type": "Item",
-      "path": "./packs/sec_items",
-      "ownership": {
-        "PLAYER": "OBSERVER",
-        "TRUSTED": "OBSERVER",
-        "ASSISTANT": "OWNER"
-      }
-    }
-  ],
+"packs": [],
 
   "languages": [
     {
@@ -124,7 +81,7 @@
     },
     {
       "type": "cover",
-      "url": "https://raw.githubusercontent.com/nzlbob/sf-a-easy-crew/main/images//system/sf-a-easy-crew.webp",
+      "url": "https://raw.githubusercontent.com/nzlbob/sf-a-easy-crew/main/images/system/sf-a-easy-crew.webp",
       "caption": "sf-a-easy-crew",
       "loop": false,
       "flags": {}

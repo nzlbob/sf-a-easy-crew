@@ -2,7 +2,11 @@
 import { SEC } from "./npcdata.js"
 import { SAEC } from "./alt-npcdata.js";
 import { optimiseShip } from "./optimiseShip.js";
-import { setRacialAbilities, setNPCSkills, setProfessionAbilities } from "./setAbilities.js"; // 
+import { setRacialAbilities, setNPCSkills, setNPCCrewSkills, setProfessionAbilities } from "./setAbilities.js"; // 
+
+const STARSHIP_NPC_SKILL_LABELS = {
+  pro960: "Tactics"
+};
 
 
 
@@ -26,6 +30,7 @@ Hooks.on("init", function () {
     default: false
   });
 console.log("SFRPG Easy Crew Module Initialized",CONFIG);
+
 CONFIG.SFRPG.combatRoles = {
     "trap": "SEC.CombatRoles.Trap",
     "combatant": "SFRPG.CombatRoles.Combatant",
@@ -91,6 +96,7 @@ Hooks.on("renderActorSheet", (app, html, data) => {
   const actor = app.actor;
 
   if ((actor.type === "starship")) {
+    applyStarshipCrewSkillLabels(html);
 
     // const weapons = html.querySelector('.tab.weapons.flexcol');
 
@@ -119,10 +125,12 @@ Hooks.on("renderActorSheet", (app, html, data) => {
       itemNameText = itemNameText + " " + (range ? "(" + range + ")" : "")
       itemName.innerText = itemNameText
     }
+
+
     const middleColumn = html.find(".crew-settings.flexrow");
-    const shipAttributes = html.first(".flexcol.traits");
-    const button = '<div class="NPCSETSKILL" data-id = "' + id + '"data-type = "' + type + '"> <button type="button"> Set NPC Skills</button> </div><div class="optimise-ship" data-id = "' + id + '"data-type = "' + type + '"> <button type="button">Optimise</button> </div>'//  $(`<button class="npc-button" title="NPC"><i class="fas fa-dollar-sign"></i></button>`);
-    const buttonRepair = '<div class="repairship" data-id = "' + id + '"data-type = "' + type + '"> <button type="button"> Repair Ship</button> </div>'//  $(`<button class="npc-button" title="NPC"><i class="fas fa-dollar-sign"></i></button>`);
+    //const button = '<div class="NPCSETSKILL" data-id = "' + id + '"data-type = "' + type + '"> <button type="button"> Set NPC Skills</button> </div><div class="optimise-ship" data-id = "' + id + '"data-type = "' + type + '"> <button type="button">Optimise</button> </div>'//  $(`<button class="npc-button" title="NPC"><i class="fas fa-dollar-sign"></i></button>`);
+    const button = '<div class="NPCSETCREWSKILL" data-id = "' + id + '"data-type = "' + type + '"> <button type="button"> Set NPC Skills</button> </div>'
+   const buttonRepair = '<div class="repairship" data-id = "' + id + '"data-type = "' + type + '"> <button type="button"> Repair Ship</button> </div>'//  $(`<button class="npc-button" title="NPC"><i class="fas fa-dollar-sign"></i></button>`);
     if (actor.system.crew.useNPCCrew) middleColumn.find(".settings.flexrow").append(button);
     // middleColumn.find(".settings.flexrow").append(buttonRepair);
 
@@ -134,7 +142,10 @@ Hooks.on("renderActorSheet", (app, html, data) => {
     const inCombat = game.combat ? (game.combat.combatants?.find(c => c.token?.id === app.token?.id) ? true : false) : false;
     //   console.log(`In Combat:`, inCombat, game.combat?.combatants, app.token?.id);
     if (!inCombat) {
-      shipAttributes.find(".flexcol.traits").eq(0).find(".flexrow").find(".flexcol").find("div").append(buttonRepair);
+      const attributesList = html.find(".tab.details ul.attributes.flexrow").first();
+      if (attributesList.length) {
+        attributesList.prepend(`<li class="attribute sec-repairship-li">${buttonRepair}</li>`);
+      }
     }
 
     /**
@@ -160,8 +171,9 @@ Hooks.on("renderActorSheet", (app, html, data) => {
      * Bind Actions
      */
 
-    html.find(".NPCSETSKILL").click(onSetNPCSkills.bind(html));
-    html.find(".optimise-ship").click(optimiseShip.bind(html));
+   // html.find(".NPCSETSKILL").click(onSetNPCSkills.bind(html));
+    html.find(".NPCSETCREWSKILL").click(onSetNPCCrewSkills.bind(html));
+   // html.find(".optimise-ship").click(optimiseShip.bind(html));
     html.find(".repairship").click(onRepairShip.bind(html));
     html.find(".engDivertdn").click(onDivertPower.bind(html));
     html.find(".engDivertup").click(onDivertPower.bind(html));
@@ -170,18 +182,29 @@ Hooks.on("renderActorSheet", (app, html, data) => {
     const tokenid = actor.token ? actor.token.id : "null";
     const skillList = html.find(".skills-list");
     //  console.log("Skills List:", app);
-    const HPButton = '<hr style="border: 2px solid black;"> <div>Reset NPC for altered CR </div><div class="sms-setmaxhp" data-tooltip="SEC - Set the HP for this NPC" data-id = "' + actor.id + '" data-token = "' + actor.isToken + '" data-tokenid = "' + tokenid + '"> <button type="button">Set NPC Attributes</button> </div>'//  $(`<button class="npc-button" title="NPC"><i class="fas fa-dollar-sign"></i></button>`);
+    const HPButton = '<hr style="border: 2px solid black;"> <div>Generate NPC</div><div class="sms-setmaxhp" data-tooltip="Create a new NPC from data" data-id = "' + actor.id + '" data-token = "' + actor.isToken + '" data-tokenid = "' + tokenid + '"> <button type="button">Create NPC</button> </div>'//  $(`<button class="npc-button" title="NPC"><i class="fas fa-dollar-sign"></i></button>`);
     skillList.append(HPButton);
-    const attButton = '<div class="sms-setattacks" data-tooltip="SEC - Set the Attacks for this NPC" data-id = "' + actor.id + '" data-token = "' + actor.isToken + '" data-tokenid = "' + tokenid + '"> <button type="button"> Set NPC Weapons</button> </div>'//  $(`<button class="npc-button" title="NPC"><i class="fas fa-dollar-sign"></i></button>`);
+    const attButton = '<div class="sms-setattributes" data-tooltip="Set the Attributes for this NPC" data-id = "' + actor.id + '" data-token = "' + actor.isToken + '" data-tokenid = "' + tokenid + '"> <button type="button"> Update Attributes</button> </div>'//  $(`<button class="npc-button" title="NPC"><i class="fas fa-dollar-sign"></i></button>`);
     skillList.append(attButton);
     const imgButton = '<div class="sms-copyImage" data-tooltip="SEC - Copy Image for this NPC" data-id = "' + actor.id + '" data-token = "' + actor.isToken + '" data-tokenid = "' + tokenid + '"> <button type="button"> Copy NPC Image</button> </div>'//  $(`<button class="npc-button" title="NPC"><i class="fas fa-dollar-sign"></i></button>`);
     skillList.append(imgButton);
     html.find(".sms-setmaxhp").click(setNPC.bind(html));
-    html.find(".sms-setattacks").click(setAttacks.bind(html));
+    html.find(".sms-setattributes").click(setAttributes.bind(html));
     html.find(".sms-copyImage").click(copyImage.bind(html));
 
   }
 })
+
+function applyStarshipCrewSkillLabels(html) {
+  for (const [skillId, label] of Object.entries(STARSHIP_NPC_SKILL_LABELS)) {
+    const rows = html.find(`.crew-list-npc[data-skill="${skillId}"] .crew-name h4`);
+    for (const row of rows) {
+      if (!row.textContent?.trim()) {
+        row.textContent = label;
+      }
+    }
+  }
+}
 
 // -------------------------
 // Starship Chase Generator
@@ -653,8 +676,8 @@ async function onDivertPower(event) {
     }
   }
   // console.log("Actor:", actor, arc);
-
-  const power = direction ? Math.min(Math.floor(actor.system.attributes.power.max * .05), actor.system.attributes.shields.max - actor.system.attributes.shields.value) : Math.floor(actor.system.attributes.power.max * .05);
+const shieldValue = actor.system.hasShields ? actor.system.attributes.shields.max : 0;
+  const power = direction ? Math.min(Math.floor(shieldValue * .1), actor.system.attributes.shields.max - actor.system.attributes.shields.value) : Math.floor(shieldValue * .1);
   // console.log("Power to divert:", power);
   let update = {};
   const shieldArc = "system.quadrants." + arc + ".shields.value"
@@ -674,31 +697,31 @@ async function onDivertPower(event) {
 
 }
 
-async function copyImage(event) {
-  //  console.log("Copy NPC Image clicked");
-  var actor
+function getActorFromSheetButton(event) {
   const button = $(event.currentTarget);
   const actorId = button.data("id");
   const isToken = button.data("token");
   const tokenId = button.data("tokenid");
-  console.log("Actor ID:", actorId, "Is Token:", isToken, "Token ID:", tokenId);
+
   if (isToken) {
-    const token = await canvas.tokens.get(tokenId);
-    if (token) {
-
-
-      console.log("Token found:", token); actor = token.actor;
-    } else {
+    const token = canvas.tokens.get(tokenId);
+    if (!token) {
       console.error("Token not found with ID:", tokenId);
-      return;
+      return null;
     }
-  } else {
-    actor = await game.actors.get(actorId);
-    if (!actor) {
-      console.error("Actor not found with ID:", actorId);
-      return;
-    }
+    return token.actor;
   }
+
+  const actor = game.actors.get(actorId);
+  if (!actor) console.error("Actor not found with ID:", actorId);
+  return actor ?? null;
+}
+
+async function copyImage(event) {
+  //  console.log("Copy NPC Image clicked");
+  const actor = getActorFromSheetButton(event);
+  if (!actor) return;
+
   console.log("Actor:", actor);
   const image = actor.img.includes("icons/default/") ? findNewActorPicture(actor) : actor.img;
 
@@ -726,12 +749,51 @@ async function findNewActorPicture(actor) {
 
 // Set NPC Weapons Button
 async function setAttacks(event) {
-  // console.log("Set NPC Attacks clicked");
+ console.log("Set NPC Attacks clicked - no action implemented yet.");
+}
+
+
+// Set NPC Attributes Button
+async function setAttributes(event) {
+
+ console.log("Set NPC Attributes clicked - no action implemented yet.");
+const actor = getActorFromSheetButton(event);
+if (!actor) return;
+
+const newData = actor.system;
+newData.abilities.con.value = 10 + newData.abilities.con.mod * 2;
+newData.attributes.hp.max = newData.abilities.con.value * 2;
+newData.attributes.hp.value = newData.abilities.con.value * 2;
+
+console.log("New Data:", newData);
+// find armor class based on dexterity and armor worn
+
+newData.attributes.kac.base = 10 + newData.abilities.dex.mod; // base AC from dexterity
+newData.attributes.eac.base = 10 + newData.abilities.dex.mod; // base AC from dexterity
+newData.attributes.init.value = newData.abilities.dex.mod; // base initiative from dexterity
+
+for (const item of actor.itemTypes.equipment) {
+  if (item.system.armor) {
+    const armorEAC = item.system.armor.eac;
+    newData.attributes.eac.base += armorEAC; // add armor EAC to base AC
+    const armorKAC = item.system.armor.kac;
+    newData.attributes.kac.base += armorKAC; // add armor KAC to base AC
+  }
+}
 
 
 
+/*
+const armorEAC = this.actor.itemTypes.equipment[0].system.armor.eac;
+newData.attributes.eac.base += armorEAC; // add armor EAC to base AC
+const armorKAC = this.actor.itemTypes.equipment[0].system.armor.kac;
+newData.attributes.kac.base += armorKAC; // add armor KAC to base AC
 
-  
+*/
+
+actor.update({ "system": newData }).then(() => actor.sheet.render(false));
+//actor.sheet.render(false)
+
 
 }
 
@@ -851,19 +913,47 @@ async function setNPC(event) {
   console.log("Actor:", actor);
 
 
+   // "system.details.type": speciesItem?.name || "Unknown Species",
+  //  "system.details.type": SAEC.classes[className] || "Unknown"
+let className = "combat";
+let professionsName = "grunt";
+let npcType = "racial"
+for (const [key, value] of Object.entries(SAEC.classes)) {
+  if (value === actor.system.details.type) {
+    console.log(`Found class: ${key} for value: ${value}`);
+    className = key;
+    npcType = "profession"
+    break;
+  }
+}
+
+for (const [key, value] of Object.entries(SAEC.professions)) {
+  if (value === actor.system.details.subtype) {
+    console.log(`Found profession: ${key} for value: ${value}`);
+    professionsName = key;
+    break;
+  }
+}
+
+
+
+
   let templateData = {
     actor: actor,
-    npctype: actor.system.details.combatRole,
+    npctype: npcType,
     extrahp: actor.flags.sms?.extrahp || false,
     hp: actor.system.attributes.hp.value,
     maxhp: actor.system.attributes.hp.max,
     gmnotes: actor.system.gmnotes || "",
     name: actor.name,
     professions : SAEC.professions,
-    classes : SAEC.classes
+    classes : SAEC.classes,
+    classSelect: className,
+    professionSelect: professionsName
   }
 
-  //  console.log(templateData)
+
+    console.log(templateData)
 
 
   const content = await renderTemplate("modules/sf-a-easy-crew/templates/set-npc-hp.html", templateData);
@@ -896,9 +986,9 @@ async function setNPC(event) {
       callback: (html, s) => {
 
         const form = html[0].querySelector("form");
-        let formDataExtended = new FormDataExtended(form);
+        let formDataExtended = new foundry.applications.ux.FormDataExtended(form);
         foundry.utils.mergeObject(templateData, formDataExtended.object);
-        console.log(templateData, formDataExtended);
+    //    console.log(templateData, formDataExtended);
 /*
         if (templateData.npctype) {
           const maxhp = SEC.HP[templateData.npctype][templateData.actor.system.details.cr];
@@ -938,7 +1028,7 @@ async function setNPC(event) {
 }
 
 async function setNPCAbilities(actor, templateData) {
-  console.log("Set NPC Abilities:", actor, templateData);
+//  console.log("Set NPC Abilities:", actor, templateData);
 
 /* Set the NPC's abilities, skills, and defenses based on its combat role and CR. 
 #ability
@@ -1081,6 +1171,7 @@ console.log("NPC Abilities Updated", actor.flags);
   actor.update({
     "system.skills": newSkills,
     "system.attributes.hp.max": hp.max,
+    "system.details.subtype": SAEC.professions[templateData.professionSelect], 
    // "system.abilities": actorAbilityScores,
     "system.attributes.eac": eac,
     "system.attributes.kac": kac,
@@ -1108,8 +1199,8 @@ function onRepairShip(event) {
   // Call the repair ship function here
   const newQuadrants = foundry.utils.duplicate(actor.system.quadrants)
   const newSystems = foundry.utils.duplicate(actor.system.attributes.systems)
-  const evenShield = Math.floor(actor.system.attributes.shields.max / 4) // Calculate the even shield value for each quadrant
-  const leftoverShield = actor.system.attributes.shields.max - evenShield * 4
+  const evenShield = Math.floor((actor.system.attributes.shields?.max || 0) / 4) // Calculate the even shield value for each quadrant
+  const leftoverShield = (actor.system.attributes.shields?.max || 0) - evenShield * 4
 
   for (let [a, b] of Object.entries(newQuadrants)) {
     //   console.log(a,b)
@@ -1141,14 +1232,14 @@ function onRepairShip(event) {
 
 }
 
-function onSetNPCSkills(event) {
+function onSetNPCCrewSkills(event) {
   event.preventDefault(); // Prevent the default form submission behavior
   const element = event.currentTarget;
   const id = element.dataset.id;
   const type = element.dataset.type;
   const actor = type === "token" ? canvas.tokens.get(id).actor : game.actors.get(id);
   console.log("Set NPC Skills Clicked", actor, id, type);
-  setNPCSkills(actor);
+  setNPCCrewSkills(actor);
 }
 
 Hooks.on("renderRegionConfig", function (app, html, data) {
