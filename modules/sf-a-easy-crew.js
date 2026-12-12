@@ -182,16 +182,18 @@ Hooks.on("renderActorSheet", (app, html, data) => {
     const tokenid = actor.token ? actor.token.id : "null";
     const skillList = html.find(".skills-list");
     //  console.log("Skills List:", app);
-    const HPButton = '<hr style="border: 2px solid black;"> <div>Generate NPC</div><div class="sms-setmaxhp" data-tooltip="Create a new NPC from data" data-id = "' + actor.id + '" data-token = "' + actor.isToken + '" data-tokenid = "' + tokenid + '"> <button type="button">Create NPC</button> </div>'//  $(`<button class="npc-button" title="NPC"><i class="fas fa-dollar-sign"></i></button>`);
+    const HPButton = '<div class="setmaxhp" data-tooltip="Reset Attributes and HP for this NPC" data-id = "' + actor.id + '" data-token = "' + actor.isToken + '" data-tokenid = "' + tokenid + '"> <button type="button">Reset HP</button> </div>'//  $(`<button class="npc-button" title="NPC"><i class="fas fa-dollar-sign"></i></button>`);
     skillList.append(HPButton);
-    const attButton = '<div class="sms-setattributes" data-tooltip="Set the Attributes for this NPC" data-id = "' + actor.id + '" data-token = "' + actor.isToken + '" data-tokenid = "' + tokenid + '"> <button type="button"> Update Attributes</button> </div>'//  $(`<button class="npc-button" title="NPC"><i class="fas fa-dollar-sign"></i></button>`);
+    const GenButton = '<hr style="border: 2px solid black;"> <div>Generate NPC</div><div class="seac-gennpc" data-tooltip="Create a new NPC from data" data-id = "' + actor.id + '" data-token = "' + actor.isToken + '" data-tokenid = "' + tokenid + '"> <button type="button">Create NPC</button> </div>'//  $(`<button class="npc-button" title="NPC"><i class="fas fa-dollar-sign"></i></button>`);
+    skillList.append(GenButton);
+    const attButton = '<div class="seac-setattributes" data-tooltip="Set the Attributes for this NPC" data-id = "' + actor.id + '" data-token = "' + actor.isToken + '" data-tokenid = "' + tokenid + '"> <button type="button"> Update Attributes</button> </div>'//  $(`<button class="npc-button" title="NPC"><i class="fas fa-dollar-sign"></i></button>`);
     skillList.append(attButton);
-    const imgButton = '<div class="sms-copyImage" data-tooltip="SEC - Copy Image for this NPC" data-id = "' + actor.id + '" data-token = "' + actor.isToken + '" data-tokenid = "' + tokenid + '"> <button type="button"> Copy NPC Image</button> </div>'//  $(`<button class="npc-button" title="NPC"><i class="fas fa-dollar-sign"></i></button>`);
+    const imgButton = '<div class="seac-copyImage" data-tooltip="SEC - Copy Image for this NPC" data-id = "' + actor.id + '" data-token = "' + actor.isToken + '" data-tokenid = "' + tokenid + '"> <button type="button"> Copy NPC Image</button> </div>'//  $(`<button class="npc-button" title="NPC"><i class="fas fa-dollar-sign"></i></button>`);
     skillList.append(imgButton);
-    html.find(".sms-setmaxhp").click(setNPC.bind(html));
-    html.find(".sms-setattributes").click(setAttributes.bind(html));
-    html.find(".sms-copyImage").click(copyImage.bind(html));
-
+    html.find(".seac-gennpc").click(generateNPC.bind(html));
+    html.find(".seac-setattributes").click(setAttributes.bind(html));
+    html.find(".seac-copyImage").click(copyImage.bind(html));
+    html.find(".setmaxhp").click(setNPCHP.bind(html));
   }
 })
 
@@ -880,13 +882,55 @@ async function checkCompendium(actor, item, weaponArray) {
   });
   return { exact, root, similar };
 }
+
+async function setNPCHP(event) {
+  console.log("Set NPC HP clicked");
+  var actor
+  const button = $(event.currentTarget);
+  const actorId = button.data("id");
+  const isToken = button.data("token");
+  const tokenId = button.data("tokenid");
+  console.log("Actor ID:", actorId, "Is Token:", isToken, "Token ID:", tokenId);
+  if (isToken) {
+    const token = await canvas.tokens.get(tokenId);
+    if (token) {
+      console.log("Token found:", token);
+      actor = token.actor;
+    } else {
+      console.error("Token not found with ID:", tokenId);
+      return;
+    }
+  } else {
+    actor = await game.actors.get(actorId);
+    if (!actor) {
+      console.error("Actor not found with ID:", actorId);
+      return;
+    }
+  }
+
+  console.log("Actor:", actor);
+
+
+
+  const calculatedActioncheck = Math.floor((actor.system.abilities.dex.mod + actor.system.abilities.int.mod)/2);
+
+  const maxhp = actor.system.abilities.con.value + actor.system.abilities.con.value
+  actor.update({
+    "system.attributes.init.value": calculatedActioncheck,
+    "system.attributes.hp.max": maxhp,
+    "system.attributes.hp.value": maxhp
+  }).then(() => actor.sheet.render(false));
+  console.log(`HP Updated for actor: ${actor.name}`);
+}
+
+
 /*
 "basicM": "SFRPG.WeaponTypesBasicMelee",
     "advancedM": "SFRPG.WeaponTypesAdvMelee",    "smallA": "SFRPG.WeaponTypesSmallArms",    "longA": "SFRPG.WeaponTypesLongArms",    "heavy": "SFRPG.WeaponTypesHeavy",
     "sniper": "SFRPG.WeaponTypesSniper",    "grenade": "SFRPG.WeaponTypesGrenades",    "special": "SFRPG.WeaponTypesSpecial",    "solarian": "SFRPG.WeaponTypesSolarian"
 */
-async function setNPC(event) {
-  console.log("Set NPC Att clicked");
+async function generateNPC(event) {
+  console.log("Generate NPC clicked");
   var actor
   const button = $(event.currentTarget);
   const actorId = button.data("id");

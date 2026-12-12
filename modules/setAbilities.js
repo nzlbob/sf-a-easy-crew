@@ -242,9 +242,10 @@ export async function setNPCSkills(actor, templateData) {
   const skillPointsLevel = (actor.system.details.level.value - 1) * 5 + triangularNumber(actor.system.details.level.value - 1)
   const skillPointsMax = skillPointsBase + skillPointsInt + skillPointsLevel
   console.log("Setting NPC Skills:", skillPointsBase, skillPointsInt, skillPointsLevel, skillPointsMax, skillPointSettings);
-
+  console.log("skillData:", skillData);
   const skillRanksMax = game.settings.get("sf-alternity", "skillRankLimitOffset") + (actor.system.details.level.value || actor.system.details.cr || 1);
   for (const [skillkey, skill] of Object.entries(skillData)) {
+    console.log("Initializing skill:", skillkey, skill, skills[skillkey]);
     skills[skillkey].ranks = 0
     skills[skillkey].enabled = false
     // console.log("Setting NPC Skills:", skillkey, skill);
