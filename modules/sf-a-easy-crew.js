@@ -182,12 +182,13 @@ Hooks.on("renderActorSheet", (app, html, data) => {
     const tokenid = actor.token ? actor.token.id : "null";
     const skillList = html.find(".skills-list");
     //  console.log("Skills List:", app);
-    const HPButton = '<div class="setmaxhp" data-tooltip="Reset Attributes and HP for this NPC" data-id = "' + actor.id + '" data-token = "' + actor.isToken + '" data-tokenid = "' + tokenid + '"> <button type="button">Reset HP</button> </div>'//  $(`<button class="npc-button" title="NPC"><i class="fas fa-dollar-sign"></i></button>`);
+    const HPButton = '<div class="setmaxhp" data-tooltip="Reset HP, Action Check, AC for this NPC" data-id = "' + actor.id + '" data-token = "' + actor.isToken + '" data-tokenid = "' + tokenid + '"> <button type="button">Reset HP</button> </div>'//  $(`<button class="npc-button" title="NPC"><i class="fas fa-dollar-sign"></i></button>`);
     skillList.append(HPButton);
     const GenButton = '<hr style="border: 2px solid black;"> <div>Generate NPC</div><div class="seac-gennpc" data-tooltip="Create a new NPC from data" data-id = "' + actor.id + '" data-token = "' + actor.isToken + '" data-tokenid = "' + tokenid + '"> <button type="button">Create NPC</button> </div>'//  $(`<button class="npc-button" title="NPC"><i class="fas fa-dollar-sign"></i></button>`);
     skillList.append(GenButton);
-    const attButton = '<div class="seac-setattributes" data-tooltip="Set the Attributes for this NPC" data-id = "' + actor.id + '" data-token = "' + actor.isToken + '" data-tokenid = "' + tokenid + '"> <button type="button"> Update Attributes</button> </div>'//  $(`<button class="npc-button" title="NPC"><i class="fas fa-dollar-sign"></i></button>`);
+   /* const attButton = '<div class="seac-setattributes" data-tooltip="Set the Attributes for this NPC" data-id = "' + actor.id + '" data-token = "' + actor.isToken + '" data-tokenid = "' + tokenid + '"> <button type="button"> Update Attributes</button> </div>'//  $(`<button class="npc-button" title="NPC"><i class="fas fa-dollar-sign"></i></button>`);
     skillList.append(attButton);
+    */
     const imgButton = '<div class="seac-copyImage" data-tooltip="SEC - Copy Image for this NPC" data-id = "' + actor.id + '" data-token = "' + actor.isToken + '" data-tokenid = "' + tokenid + '"> <button type="button"> Copy NPC Image</button> </div>'//  $(`<button class="npc-button" title="NPC"><i class="fas fa-dollar-sign"></i></button>`);
     skillList.append(imgButton);
     html.find(".seac-gennpc").click(generateNPC.bind(html));
@@ -793,7 +794,8 @@ newData.attributes.kac.base += armorKAC; // add armor KAC to base AC
 
 */
 
-actor.update({ "system": newData }).then(() => actor.sheet.render(false));
+actor.update({ "system": newData }).then(() => actor.sheet.render(false)).then(() => actor.sheet.render(false));
+
 //actor.sheet.render(false)
 
 
@@ -910,17 +912,67 @@ async function setNPCHP(event) {
 
   console.log("Actor:", actor);
 
+// Calculate Action Check
+//  const calculatedActioncheck = 
+// const maxhp = actor.system.abilities.con.value + actor.system.abilities.con.value
+
+// Calculate AC  and Action Check
+const newData = foundry.utils.duplicate(actor.system);
+newData.abilities.con.value = 10 + newData.abilities.con.base + newData.abilities.con.base;
+newData.attributes.hp.max = newData.abilities.con.value  + newData.abilities.con.value;
+newData.attributes.hp.value = newData.abilities.con.value + newData.abilities.con.value;
+
+console.log("New Data:", newData);
+// find armor class based on dexterity and armor worn
+
+newData.attributes.kac.base = 10 + newData.abilities.dex.base; // base AC from dexterity
+newData.attributes.eac.base = 10 + newData.abilities.dex.base; // base AC from dexterity
+newData.attributes.init.value = Math.floor((newData.abilities.dex.base + newData.abilities.int.base)/2);
+
+for (const item of actor.itemTypes.equipment) {
+  if (item.system.armor && item.system.equipped) {
+    const armorEAC = item.system.armor.eac;
+    newData.attributes.eac.base += armorEAC; // add armor EAC to base AC
+    const armorKAC = item.system.armor.kac;
+    newData.attributes.kac.base += armorKAC; // add armor KAC to base AC
+  }
+}
+
+for (const [key, skillData] of Object.entries(newData.skills)) {
+  // Example: Update skill ranks based on some calculation
+  if (skillData.ranks < newData.abilities[skillData.ability].base) {
+    skillData.ranks = newData.abilities[skillData.ability].base ;
+  }
+}
 
 
-  const calculatedActioncheck = Math.floor((actor.system.abilities.dex.mod + actor.system.abilities.int.mod)/2);
-
-  const maxhp = actor.system.abilities.con.value + actor.system.abilities.con.value
+// Update the actor with the new calculated data
   actor.update({
-    "system.attributes.init.value": calculatedActioncheck,
-    "system.attributes.hp.max": maxhp,
-    "system.attributes.hp.value": maxhp
-  }).then(() => actor.sheet.render(false));
+    "system": newData 
+  }).then(() => actor.sheet.render(false)).then(() => actor.sheet.render(false));
   console.log(`HP Updated for actor: ${actor.name}`);
+
+
+
+
+
+/*
+const armorEAC = this.actor.itemTypes.equipment[0].system.armor.eac;
+newData.attributes.eac.base += armorEAC; // add armor EAC to base AC
+const armorKAC = this.actor.itemTypes.equipment[0].system.armor.kac;
+newData.attributes.kac.base += armorKAC; // add armor KAC to base AC
+
+*/
+
+//actor.sheet.render(false)
+
+
+
+
+
+
+
+
 }
 
 
